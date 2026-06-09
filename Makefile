@@ -55,3 +55,6 @@ migrate-action:
 
 test-target:
 	@echo "value: $(var)"
+
+todoapp-run:
+	@go run cmd/todoapp/main.go
