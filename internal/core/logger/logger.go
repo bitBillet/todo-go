@@ -1,6 +1,7 @@
 package core_logger
 
 import (
+	"context"
 	"fmt"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
@@ -12,6 +13,16 @@ import (
 type Logger struct {
 	*zap.Logger
 	file *os.File
+}
+
+func FromContext(ctx context.Context) *Logger {
+	log, ok := ctx.Value("logger").(*Logger)
+
+	if !ok {
+		panic("logger not found in context")
+	}
+
+	return log
 }
 
 func NewLogger(config LoggerConfig) (*Logger, error) {
@@ -46,6 +57,13 @@ func NewLogger(config LoggerConfig) (*Logger, error) {
 	zapLogger := zap.New(core, zap.AddCaller())
 
 	return &Logger{zapLogger, logFile}, nil
+}
+
+func (l *Logger) With(fields ...zap.Field) *Logger {
+	return &Logger{
+		Logger: l.Logger.With(fields...),
+		file:   l.file,
+	}
 }
 
 func (l *Logger) Close() {

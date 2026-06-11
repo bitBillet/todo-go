@@ -17,9 +17,10 @@ type CreateUserResponse struct {
 	PhoneNumber string `json:"phone_number"`
 }
 
-func (h *UsersHttpHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
+func (h *UsersHttpHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 	var request CreateUserRequest
-	if err := json.NewEncoder(r.Body).Decode(&request); err != nil {
-		
+	// У чувака в видике передается r. Body, но ide ругается на такую запись
+	if err := json.NewEncoder(rw).Decode(&request); err != nil {
+
 	}
 }
