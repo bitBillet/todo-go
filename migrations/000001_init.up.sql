@@ -1,5 +1,5 @@
-CREATE SCHEMA todo;
-CREATE TABLE todo.users (
+CREATE SCHEMA todoapp;
+CREATE TABLE todoapp.users (
     id SERIAL PRIMARY KEY,
     version BIGINT NOT NULL DEFAULT 1,
     full_name VARCHAR(100) NOT NULL CHECK ( CHAR_LENGTH(full_name) BETWEEN 3 AND 100),
@@ -10,7 +10,7 @@ CREATE TABLE todo.users (
     )
 );
 
-CREATE TABLE todo.tasks (
+CREATE TABLE todoapp.tasks (
     id SERIAL PRIMARY KEY,
     version BIGINT NOT NULL DEFAULT 1,
     title VARCHAR(100) NOT NULL CHECK ( CHAR_LENGTH(title) BETWEEN 1 AND 100),
@@ -25,5 +25,5 @@ CREATE TABLE todo.tasks (
         (completed=TRUE AND completed_at IS NOT NULL  AND completed_at >= created_at)
     ),
 
-    author_user_id INTEGER NOT NULL REFERENCES todo.users(id)
+    author_user_id INTEGER NOT NULL REFERENCES todoapp.users(id)
 )

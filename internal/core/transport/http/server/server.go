@@ -36,7 +36,7 @@ func (s *HttpServer) Run(ctx context.Context) error {
 
 	go func() {
 		defer close(ch)
-		s.log.Warn("Starting http server on %s", zap.String("addr", s.config.Addr))
+		s.log.Warn("Starting http server", zap.String("addr", s.config.Addr))
 		err := server.ListenAndServe()
 
 		if errors.Is(err, http.ErrServerClosed) {
@@ -68,4 +68,14 @@ func (s *HttpServer) Run(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+func (h *HttpServer) RegisterApiRouters(routers ...*ApiVersionRouter) {
+	for _, router := range routers {
+		prefix := "/api/" + string(router.apiVersion)
+
+		h.mux.Handle(
+			prefix+"/",
+			http.StripPrefix(prefix, router))
+	}
 }

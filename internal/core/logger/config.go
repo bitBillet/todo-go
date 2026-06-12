@@ -7,20 +7,23 @@ import (
 )
 
 type LoggerConfig struct {
-	Level  string `envconfig:"LEVEL" required:"true"`
-	Folder string `envconfig:"FOLDER" required:"true"`
+	Level  string `env:"LEVEL" required:"true"`
+	Folder string `env:"FOLDER" required:"true"`
+}
+
+type Config struct {
+	Logger LoggerConfig `env:",prefix=LOGGER_"`
 }
 
 func NewConfig() (LoggerConfig, error) {
-	var conf LoggerConfig
-	loggerContext := context.Context(context.Background())
-	loggerContext.Value("LOGGER")
+	var conf Config
+	loggerContext := context.Background()
 
 	if err := envconfig.Process(loggerContext, &conf); err != nil {
 		return LoggerConfig{}, fmt.Errorf("proccess envconfig: %w", err)
 	}
 
-	return conf, nil
+	return conf.Logger, nil
 }
 
 func NewConfigMust() LoggerConfig {

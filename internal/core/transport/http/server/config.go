@@ -8,19 +8,22 @@ import (
 )
 
 type Config struct {
-	Addr            string        `envconfig:"ADDR" required:"true"`
-	ShutdownTimeout time.Duration `envconfig:"SHUTDOWN_TIMEOUT" required:"true"`
+	Addr            string        `env:"ADDR" required:"true"`
+	ShutdownTimeout time.Duration `env:"SHUTDOWN_TIMEOUT" required:"true"`
+}
+
+type ServerConfig struct {
+	Config Config `env:",prefix=HTTP_"`
 }
 
 func NewConfig() (Config, error) {
-	var cfg Config
-	ctx := context.Context(context.Background())
-	ctx.Value("HTTP")
-	if err := envconfig.Process(ctx, &cfg); err != nil {
+	var cfg ServerConfig
+
+	if err := envconfig.Process(context.Background(), &cfg); err != nil {
 		return Config{}, fmt.Errorf("process envconfig %w", err)
 	}
 
-	return cfg, nil
+	return cfg.Config, nil
 }
 
 func NewConfigMust() Config {

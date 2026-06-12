@@ -16,7 +16,7 @@ type Logger struct {
 }
 
 func FromContext(ctx context.Context) *Logger {
-	log, ok := ctx.Value("logger").(*Logger)
+	log, ok := ctx.Value("LOGGER").(*Logger)
 
 	if !ok {
 		panic("logger not found in context")
