@@ -5,31 +5,36 @@ import (
 	"errors"
 	"fmt"
 	core_logger "github.com/bitBillet/todo-go/internal/core/logger"
+	core_http_middleware "github.com/bitBillet/todo-go/internal/core/transport/http/middleware"
 	"go.uber.org/zap"
 	"net/http"
 )
 
 type HttpServer struct {
-	mux    *http.ServeMux
-	config Config
-	log    *core_logger.Logger
+	mux         *http.ServeMux
+	config      Config
+	log         *core_logger.Logger
+	middlewares []core_http_middleware.Middleware
 }
 
 func NewHttpServer(
 	config Config,
 	log *core_logger.Logger,
+	middlewares ...core_http_middleware.Middleware,
 ) *HttpServer {
 	return &HttpServer{
-		mux:    http.NewServeMux(),
-		config: config,
-		log:    log,
+		mux:         http.NewServeMux(),
+		config:      config,
+		log:         log,
+		middlewares: middlewares,
 	}
 }
 
 func (s *HttpServer) Run(ctx context.Context) error {
+	mux := core_http_middleware.ChainMiddleware(s.mux, s.middlewares...)
 	server := &http.Server{
 		Addr:    s.config.Addr,
-		Handler: s.mux,
+		Handler: mux,
 	}
 
 	ch := make(chan error, 1)

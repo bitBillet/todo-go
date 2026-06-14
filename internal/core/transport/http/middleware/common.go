@@ -39,7 +39,7 @@ func Logger(log *core_logger.Logger) Middleware {
 				zap.String("url", r.URL.String()),
 			)
 
-			ctx := context.WithValue(r.Context(), "log", l)
+			ctx := context.WithValue(r.Context(), "LOGGER", l)
 
 			next.ServeHTTP(rw, r.WithContext(ctx))
 		})

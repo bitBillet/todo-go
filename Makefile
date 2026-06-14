@@ -3,10 +3,10 @@ export
 export PROJECT_ROOT=$(shell pwd)
 
 env-up:
-	docker compose up -d todo-postgres
+	docker compose up -d todo-postgres port-forwarder
 
 env-down:
-	docker compose down todo-postgres
+	docker compose down todo-postgres port-forwarder
 
 env-clean:
 	@read -p "Очистить все volume файлы? Опасность потери данных. [y/N]: " ans; \

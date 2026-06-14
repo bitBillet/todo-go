@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	core_logger "github.com/bitBillet/todo-go/internal/core/logger"
+	core_http_middleware "github.com/bitBillet/todo-go/internal/core/transport/http/middleware"
 	core_http_server "github.com/bitBillet/todo-go/internal/core/transport/http/server"
 	users_transport_http "github.com/bitBillet/todo-go/internal/features/users/transport/http"
 	"go.uber.org/zap"
@@ -37,6 +38,10 @@ func main() {
 	httpServer := core_http_server.NewHttpServer(
 		core_http_server.NewConfigMust(),
 		logger,
+		core_http_middleware.RequestId(),
+		core_http_middleware.Logger(logger),
+		core_http_middleware.Panic(),
+		core_http_middleware.Trace(),
 	)
 	httpServer.RegisterApiRouters(apiVersionRouter)
 
