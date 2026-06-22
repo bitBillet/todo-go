@@ -1,6 +1,8 @@
 package users_transport_http
 
 import (
+	"context"
+	"github.com/bitBillet/todo-go/internal/core/domain"
 	core_http_server "github.com/bitBillet/todo-go/internal/core/transport/http/server"
 	"net/http"
 )
@@ -10,6 +12,10 @@ type UsersHttpHandler struct {
 }
 
 type UsersService interface {
+	CreateUser(
+		ctx context.Context,
+		user domain.User,
+	) (domain.User, error)
 }
 
 func NewUsersHttpHandler(usersService UsersService) *UsersHttpHandler {

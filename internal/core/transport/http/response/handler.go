@@ -79,15 +79,23 @@ func (h *HttpResponseHandler) ErrorResponse(
 func (h *HttpResponseHandler) errorResponse(
 	statusCode int,
 	err error,
-	msg string) {
-	h.rw.WriteHeader(statusCode)
-
+	msg string,
+) {
 	response := map[string]string{
 		"message": msg,
 		"error":   err.Error(),
 	}
 
-	if err := json.NewEncoder(h.rw).Encode(response); err != nil {
+	h.JsonResponse(response, statusCode)
+}
+
+func (h *HttpResponseHandler) JsonResponse(
+	responseBody any,
+	statusCode int,
+) {
+	h.rw.WriteHeader(statusCode)
+
+	if err := json.NewEncoder(h.rw).Encode(responseBody); err != nil {
 		h.log.Error("write HTTP response", zap.Error(err))
 	}
 }

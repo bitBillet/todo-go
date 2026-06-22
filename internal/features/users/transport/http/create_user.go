@@ -1,10 +1,10 @@
 package users_transport_http
 
 import (
-	"encoding/json"
-	"fmt"
+	"github.com/bitBillet/todo-go/internal/core/domain"
 	core_logger "github.com/bitBillet/todo-go/internal/core/logger"
 	core_http_request "github.com/bitBillet/todo-go/internal/core/transport/http/request"
+	core_http_response "github.com/bitBillet/todo-go/internal/core/transport/http/response"
 	"net/http"
 )
 
@@ -14,10 +14,10 @@ type CreateUserRequest struct {
 }
 
 type CreateUserResponse struct {
-	ID          string `json:"id"`
-	Version     string `json:"version"`
-	FullName    string `json:"full_name"`
-	PhoneNumber string `json:"phone_number"`
+	ID          int     `json:"id"`
+	Version     int     `json:"version"`
+	FullName    string  `json:"full_name"`
+	PhoneNumber *string `json:"phone_number"`
 }
 
 // POST /users
@@ -25,15 +25,35 @@ type CreateUserResponse struct {
 func (h *UsersHttpHandler) CreateUser(rw http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	log := core_logger.FromContext(ctx)
+	responseHandler := core_http_response.NewHttpResponseHandler(log, rw)
 	log.Debug("create user handler")
 	var request CreateUserRequest
 	if err := core_http_request.DecodeAndValidateRequest(r, &request); err != nil {
-		
-	}
-	// У чувака в видике передается r. Body, но ide ругается на такую запись
-	if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
-		fmt.Println("Произошла ошибка")
+		responseHandler.ErrorResponse(err, "failed to decode and validate create user request")
+
+		return
 	}
 
-	rw.WriteHeader(http.StatusOK)
+	userDomain := domainFromDto(request)
+	userDomain, err := h.usersService.CreateUser(ctx, userDomain)
+	if err != nil {
+		responseHandler.ErrorResponse(err, "failed to create user")
+		return
+	}
+
+	response := dtoFromDomain(userDomain)
+	responseHandler.JsonResponse(response, http.StatusCreated)
+}
+
+func domainFromDto(dto CreateUserRequest) domain.User {
+	return domain.NewUnsetUser(dto.FullName, dto.PhoneNumber)
+}
+
+func dtoFromDomain(user domain.User) CreateUserResponse {
+	return CreateUserResponse{
+		ID:          user.ID,
+		Version:     user.Version,
+		FullName:    user.FullName,
+		PhoneNumber: user.PhoneNumber,
+	}
 }
